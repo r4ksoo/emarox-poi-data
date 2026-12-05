@@ -13,7 +13,9 @@ grep -v '^\s*#' "$(dirname "$0")/countries.txt" | grep -v '^\s*$' | while read -
     name="$(basename "$path")"
     pbf="$WORK/pbf/$name.osm.pbf"
     echo "== $path"
-    curl -fsSL --retry 5 --retry-delay 30 -A "$UA" -o "$pbf" "https://download.geofabrik.de/$path-latest.osm.pbf"
+    # Geofabrik has short outages (a 404 on "latest", refused connections), which plain --retry
+    # gives up on at once: retry every error, 8 times, 2 minutes apart.
+    curl -fsSL --retry 8 --retry-delay 120 --retry-all-errors --connect-timeout 60 -A "$UA" -o "$pbf" "https://download.geofabrik.de/$path-latest.osm.pbf"
     "$PY" "$(dirname "$0")/extract.py" "$pbf" "$WORK/raw/$name.jsonl"
     rm -f "$pbf"
 done

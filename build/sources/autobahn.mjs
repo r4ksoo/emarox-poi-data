@@ -25,7 +25,8 @@ export async function fetchAutobahn({ log = console.log } = {}) {
         if (!id) continue;
         const data = await getJson(`${BASE}/${encodeURIComponent(id)}/services/parking_lorry`);
         for (const p of data?.parking_lorry || []) {
-            const [lng, lat] = p.coordinate?.coordinates || [];
+            const lat = Number(p.coordinate?.lat ?? NaN);
+            const lng = Number(p.coordinate?.long ?? NaN);
             if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
             const desc = (p.description || []).join(' | ');
             const lkw = desc.match(/LKW Stellplätze:\s*(\d+)/i);
